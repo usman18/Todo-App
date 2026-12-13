@@ -1,18 +1,20 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:todo_app/util/DatabaseHelper.dart';
 
 import '../model/TodoItem.dart';
 import 'package:todo_app/util/date_formatter.dart';
 
 class TodoScreen extends StatefulWidget {
+  const TodoScreen({super.key});
+
   @override
-  _TodoScreenState createState() => _TodoScreenState();
+  State<TodoScreen> createState() => _TodoScreenState();
 }
 
 class _TodoScreenState extends State<TodoScreen> {
   final TextEditingController _textEditingController = TextEditingController();
   var dbHelper = DatabaseHelper();
-  List<TodoItem> _itemsList = List<TodoItem>();
+  final List<TodoItem> _itemsList = <TodoItem>[];
 
   @override
   void initState() {
@@ -39,7 +41,7 @@ class _TodoScreenState extends State<TodoScreen> {
                         Icons.remove_circle,
                         color: Colors.redAccent,
                       ),
-                      onPointerDown: (pointerEvent) => _deleteTodoItem(_itemsList[position].id, position)
+                      onPointerDown: (pointerEvent) => _deleteTodoItem(_itemsList[position].id!, position)
                       ,
                     ),
                   ),
@@ -55,9 +57,9 @@ class _TodoScreenState extends State<TodoScreen> {
       backgroundColor: Colors.black87,
       floatingActionButton: FloatingActionButton(
         onPressed: _showFormDialog,
-        child: Icon(Icons.add),
         backgroundColor: Colors.redAccent,
         tooltip: 'Tap to add item',
+        child: Icon(Icons.add),
       ),
     );
   }
@@ -77,14 +79,14 @@ class _TodoScreenState extends State<TodoScreen> {
         ],
       ),
       actions: <Widget>[
-        FlatButton(
+        TextButton(
             onPressed: () {
               _handleSubmit(_textEditingController.text);
               _textEditingController.clear();
               Navigator.pop(context);
             },
             child: Text('Add')),
-        FlatButton(
+        TextButton(
           onPressed: () {
             Navigator.pop(context);
           },
@@ -99,7 +101,7 @@ class _TodoScreenState extends State<TodoScreen> {
         });
   }
 
-  _handleSubmit(String text) async {
+  Future<void> _handleSubmit(String text) async {
     _textEditingController.clear();
     var item = TodoItem(text, dateFormatted());
     int savedItemId = await dbHelper.saveItem(item);
@@ -109,18 +111,18 @@ class _TodoScreenState extends State<TodoScreen> {
     });
   }
 
-  _readTodoItemsList() async {
+  Future<void> _readTodoItemsList() async {
     var items = await dbHelper.getAllItems();
-    print('List $_itemsList');
-    items.forEach((item) {
+    debugPrint('List $_itemsList');
+    for (var item in items) {
       setState(() {
         var todoItem = TodoItem.fromMap(item);
         _itemsList.add(todoItem);
       });
-    });
+    }
   }
 
-  _deleteTodoItem(int id, int position) async{
+  Future<void> _deleteTodoItem(int id, int position) async{
     await dbHelper.deleteItem(id);
 
     setState(() {
@@ -129,7 +131,7 @@ class _TodoScreenState extends State<TodoScreen> {
 
   }
 
-  _updateTodoItemDialog(TodoItem item, int position) {
+  void _updateTodoItemDialog(TodoItem item, int position) {
 
     var alert = AlertDialog(
       title: Text(
@@ -149,7 +151,7 @@ class _TodoScreenState extends State<TodoScreen> {
         ],
       ),
       actions: <Widget>[
-        FlatButton(onPressed: () async{
+        TextButton(onPressed: () async{
           TodoItem updatedItem = TodoItem.fromMap({
             'itemname' : _textEditingController.text,
             'datecreated' : dateFormatted(),
@@ -161,12 +163,13 @@ class _TodoScreenState extends State<TodoScreen> {
           setState(() {
             _readTodoItemsList();
           });
+          if (!mounted) return;
           Navigator.pop(context);
 
         }, child: Text(
           'Update'
         )),
-        FlatButton(onPressed: () => Navigator.pop(context), child: Text(
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(
           'Cancel'
         ))
       ],

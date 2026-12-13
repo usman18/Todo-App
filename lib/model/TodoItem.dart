@@ -1,51 +1,49 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TodoItem extends StatelessWidget {
-  int _id;
-  String _itemName;
-  String _dateCreated;
+  final int? _id;
+  final String _itemName;
+  final String _dateCreated;
 
-  TodoItem(this._itemName, this._dateCreated);
+  const TodoItem(this._itemName, this._dateCreated, {super.key}) : _id = null;
 
-  TodoItem.map(dynamic obj) {
-    this._itemName = obj['itemname'];
-    this._dateCreated = obj['datecreated'];
-    this._id = obj['id'];
-  }
+  TodoItem.map(dynamic obj, {super.key})
+      : _itemName = obj['itemname'],
+        _dateCreated = obj['datecreated'],
+        _id = obj['id'];
 
-  int get id => _id;
+  int? get id => _id;
 
   String get itemName => _itemName;
 
   String get dateCreated => _dateCreated;
 
   Map<String, dynamic> toMap() {
-    var map = Map<String, dynamic>();
-    map['itemname'] = this._itemName;
-    map['datecreated'] = this._dateCreated;
+    var map = <String, dynamic>{};
+    map['itemname'] = _itemName;
+    map['datecreated'] = _dateCreated;
 
-    if (this._id != null) {
-      map['id'] = this._id;
+    if (_id != null) {
+      map['id'] = _id;
     }
     return map;
   }
 
-  TodoItem.fromMap(Map<String, dynamic> map) {
-    this._id = map['id'];
-    this._itemName = map['itemname'];
-    this._dateCreated = map['datecreated'];
-  }
+  TodoItem.fromMap(Map<String, dynamic> map, {super.key})
+      : _id = map['id'],
+        _itemName = map['itemname'],
+        _dateCreated = map['datecreated'];
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 8),
+      margin: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
             _itemName,
-            style: TextStyle(
+            style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
                 fontSize: 16.9),
@@ -54,7 +52,7 @@ class TodoItem extends StatelessWidget {
             padding: const EdgeInsets.only(top : 8.0),
             child: Text(
               _dateCreated,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12.5,
                 fontStyle: FontStyle.italic,
